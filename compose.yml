@@ -1,0 +1,100 @@
+# A complete local site: http://localhost:8080
+# The passwords are for local use only. Set your own in .env for anything else.
+
+x-app: &app
+  image: branch-cash:local
+  build:
+    context: .
+    target: app
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+
+x-after-setup: &after-setup
+  setup:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: mariadb:11.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  setup:
+    <<: *app
+    command: ["bash", "apps/branch_cash/docker/setup-site.sh", "branch-cash.localhost"]
+    environment:
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-admin}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-local-demo-4821}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    depends_on: *after-setup
+
+  websocket:
+    <<: *app
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    depends_on: *after-setup
+
+  worker:
+    <<: *app
+    command: ["bench", "worker", "--queue", "short,default,long"]
+    depends_on: *after-setup
+
+  scheduler:
+    <<: *app
+    command: ["bench", "schedule"]
+    depends_on: *after-setup
+
+  proxy:
+    <<: *app
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      BACKEND: web:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: branch-cash.localhost
+    ports:
+      - "8080:8080"
+    depends_on:
+      - web
+      - websocket
+
+  # docker compose run --rm --build tests
+  tests:
+    profiles: [test]
+    image: branch-cash:test
+    build:
+      context: .
+      target: test
+    command: ["bash", "apps/branch_cash/docker/run-tests.sh"]
+    environment:
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root}
+      ADMIN_PASSWORD: test-admin
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  db:
+  sites:
+  logs:
