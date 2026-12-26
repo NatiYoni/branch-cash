@@ -1,0 +1,28 @@
+[project]
+name = "branch_cash"
+description = "Branch cash requests, approvals and ledger posting for ERPNext"
+authors = [{ name = "Natnael Yonas" }]
+requires-python = ">=3.14"
+readme = "README.md"
+license = { file = "license.txt" }
+dynamic = ["version"]
+dependencies = []  # frappe and erpnext are installed and managed by bench
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B", "RUF"]
+ignore = ["E101", "E501", "W191"]  # Frappe code is indented with tabs
+
+[tool.ruff.format]
+indent-style = "tab"
