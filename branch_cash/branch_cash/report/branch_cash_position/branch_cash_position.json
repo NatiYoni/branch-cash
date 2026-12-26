@@ -1,0 +1,37 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-12-26 11:40:58.781229",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-12-26 11:40:58.781229",
+ "modified_by": "Administrator",
+ "module": "Branch Cash",
+ "name": "Branch Cash Position",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Cash Request",
+ "report_name": "Branch Cash Position",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Branch Cash Manager"
+  },
+  {
+   "role": "Branch Cash Finance"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}
